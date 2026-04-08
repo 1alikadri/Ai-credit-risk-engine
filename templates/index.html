@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>AI Credit Risk Dashboard</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<link rel="stylesheet"
+href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+background:linear-gradient(135deg,#1d3557,#457b9d);
+min-height:100vh;
+font-family:Segoe UI;
+}
+
+.dashboard{
+margin-top:40px;
+}
+
+.glass{
+background:rgba(255,255,255,0.92);
+border-radius:15px;
+padding:25px;
+box-shadow:0 10px 25px rgba(0,0,0,0.15);
+transition:0.25s;
+}
+
+.glass:hover{
+transform:translateY(-3px);
+}
+
+.metric{
+font-size:42px;
+font-weight:bold;
+}
+
+.header{
+color:white;
+text-align:center;
+margin-bottom:30px;
+}
+
+canvas{
+max-width:100%;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container dashboard">
+
+<!-- HEADER -->
+
+<div class="header">
+
+<h1>
+<i class="bi bi-cpu"></i>
+AI Credit Risk Prediction System
+</h1>
+
+<p>Machine Learning powered loan default analysis with Explainable AI</p>
+
+</div>
+
+
+<!-- ================= FORM ================= -->
+
+<div class="glass">
+
+<form action="/predict" method="post">
+
+<h5 class="mb-3">
+<i class="bi bi-person"></i> Applicant Information
+</h5>
+
+<div class="row">
+
+<div class="col-md-3">
+<label>Age</label>
+<input type="number" name="Age" class="form-control" required>
+</div>
+
+<div class="col-md-3">
+<label>Sex</label>
+<select name="Sex" class="form-control">
+<option>male</option>
+<option>female</option>
+</select>
+</div>
+
+<div class="col-md-3">
+<label>Job</label>
+<input type="number" name="Job" class="form-control">
+</div>
+
+<div class="col-md-3">
+<label>Housing</label>
+<select name="Housing" class="form-control">
+<option>own</option>
+<option>rent</option>
+<option>free</option>
+</select>
+</div>
+
+</div>
+
+<br>
+
+<h5 class="mb-3">
+<i class="bi bi-cash"></i> Loan Information
+</h5>
+
+<div class="row">
+
+<div class="col-md-4">
+<label>Saving accounts</label>
+<select name="Saving accounts" class="form-control">
+<option>little</option>
+<option>moderate</option>
+<option>quite rich</option>
+<option>rich</option>
+</select>
+</div>
+
+<div class="col-md-4">
+<label>Checking account</label>
+<select name="Checking account" class="form-control">
+<option>little</option>
+<option>moderate</option>
+<option>rich</option>
+</select>
+</div>
+
+<div class="col-md-4">
+<label>Duration (months)</label>
+<input type="number" name="Duration" class="form-control">
+</div>
+
+</div>
+
+<br>
+
+<div class="row">
+
+<div class="col-md-6">
+<label>Purpose</label>
+<select name="Purpose" class="form-control">
+<option>car</option>
+<option>radio/TV</option>
+<option>education</option>
+<option>furniture/equipment</option>
+<option>business</option>
+</select>
+</div>
+
+</div>
+
+<br>
+
+<button class="btn btn-primary btn-lg w-100">
+<i class="bi bi-lightning"></i> Predict Credit Risk
+</button>
+
+</form>
+
+</div>
+
+
+{% if prediction_text %}
+
+<br>
+
+<!-- ================= METRICS ================= -->
+
+<div class="row g-3">
+
+<div class="col-md-4">
+<div class="glass text-center">
+<h6>Risk Level</h6>
+<div class="metric text-danger">
+{{ prediction_text }}
+</div>
+</div>
+</div>
+
+<div class="col-md-4">
+<div class="glass text-center">
+<h6>Default Probability</h6>
+<div class="metric text-danger">
+{{ (probability*100)|round(1) }}%
+</div>
+</div>
+</div>
+
+<div class="col-md-4">
+<div class="glass text-center">
+<h6>Credit Score</h6>
+<div class="metric text-success">
+{{ credit_score }}
+</div>
+</div>
+</div>
+
+</div>
+
+<br>
+
+
+<!-- ================= CHARTS ================= -->
+
+<div class="row">
+
+<!-- Gauge -->
+
+<div class="col-md-6">
+
+<div class="glass text-center">
+
+<h5>
+<i class="bi bi-speedometer2"></i>
+Credit Score Gauge
+</h5>
+
+<div style="max-width:360px;margin:auto;position:relative;">
+
+<canvas id="scoreGauge" height="200"></canvas>
+
+<div style="
+position:absolute;
+top:60%;
+left:50%;
+transform:translate(-50%,-50%);
+font-size:36px;
+font-weight:bold;
+color:#2ecc71;
+">
+{{ credit_score }}
+</div>
+
+</div>
+
+<div class="d-flex justify-content-between mt-2 text-muted">
+
+<span>300</span>
+<span>580</span>
+<span>670</span>
+<span>850</span>
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- Risk Distribution -->
+
+<div class="col-md-6">
+
+<div class="glass text-center">
+
+<h5>
+<i class="bi bi-pie-chart"></i>
+Risk Distribution
+</h5>
+
+<div style="max-width:320px;margin:auto;">
+<canvas id="riskChart" height="200"></canvas>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<br>
+
+<!-- ================= TABS ================= -->
+
+<ul class="nav nav-tabs">
+
+<li class="nav-item">
+<button class="nav-link active" data-bs-toggle="tab" data-bs-target="#explain">
+Explainability
+</button>
+</li>
+
+<li class="nav-item">
+<button class="nav-link" data-bs-toggle="tab" data-bs-target="#features">
+Model Insights
+</button>
+</li>
+
+</ul>
+
+<div class="tab-content">
+
+<!-- SHAP -->
+
+<div class="tab-pane fade show active" id="explain">
+
+<div class="glass mt-3">
+
+<h4>
+<i class="bi bi-brain"></i>
+Model Explanation (SHAP)
+</h4>
+
+<img src="data:image/png;base64,{{ shap_plot }}" class="img-fluid">
+
+</div>
+
+</div>
+
+
+<!-- Feature Importance -->
+
+<div class="tab-pane fade" id="features">
+
+<div class="glass mt-3">
+
+<h4>
+<i class="bi bi-bar-chart"></i>
+Feature Importance
+</h4>
+
+<img src="data:image/png;base64,{{ importance_plot }}" class="img-fluid">
+
+</div>
+
+</div>
+
+</div>
+
+{% endif %}
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+let prob = {{ probability|default(0) }};
+let risk = prob*100;
+let safe = 100-risk;
+
+new Chart(document.getElementById("riskChart"),{
+
+type:"doughnut",
+
+data:{
+labels:["Default Risk","Safe"],
+datasets:[{
+data:[risk,safe],
+backgroundColor:["#e63946","#2ecc71"],
+borderWidth:0
+}]
+},
+
+options:{
+cutout:"75%",
+plugins:{
+legend:{position:"bottom"}
+},
+animation:{
+animateRotate:true,
+duration:1200
+}
+}
+
+});
+
+
+let score = {{ credit_score|default(300) }};
+
+let minScore = 300;
+let maxScore = 850;
+
+let normalizedScore = score - minScore;
+let remaining = maxScore - score;
+
+let color;
+
+if(score < 580){
+color = "#e63946";
+}
+else if(score < 670){
+color = "#f4a261";
+}
+else{
+color = "#2ecc71";
+}
+
+new Chart(document.getElementById("scoreGauge"),{
+
+type:"doughnut",
+
+data:{
+datasets:[{
+data:[normalizedScore, remaining],
+backgroundColor:[color,"#eeeeee"],
+borderWidth:0
+}]
+},
+
+options:{
+rotation:270,
+circumference:180,
+cutout:"80%",
+plugins:{
+legend:{display:false},
+tooltip:{enabled:false}
+},
+animation:{
+duration:1500
+}
+}
+
+});
+
+</script>
+
+</body>
+
+</html>

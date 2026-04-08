@@ -1,0 +1,221 @@
+<!-- templates/result.html -->
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1 class="text-center mb-4">
+    <i class="bi bi-graph-up"></i>
+    Credit Risk Dashboard
+</h1>
+
+<div class="row g-3">
+    <div class="col-md-3">
+        <div class="glass text-center">
+            <h6 title="AI predicted credit risk level based on applicant financial profile">Risk Level</h6>
+            <div class="metric text-danger">{{ prediction_text }}</div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="glass text-center">
+            <h6 title="Estimated probability that the applicant will default on the loan">Default Probability</h6>
+            <div class="metric text-warning">
+                <span id="probValue">{{ "%.1f"|format(probability * 100) }}</span>%
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="glass text-center">
+            <h6 title="AI-generated credit score mapped from predicted risk probability">Credit Score</h6>
+            <div class="metric text-success">
+                <span id="scoreValue">{{ credit_score }}</span>
+            </div>
+            <div>{{ rating }}</div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="glass text-center">
+            <h6 title="AI classification of applicant financial behavior">Financial Persona</h6>
+            <div class="persona">{{ persona }}</div>
+        </div>
+    </div>
+</div>
+
+<br>
+
+<div class="glass">
+    <h4><i class="bi bi-robot"></i> AI Loan Officer Analysis</h4>
+    <p style="font-size:18px">{{ ai_comment }}</p>
+    <p>
+        <strong>Risk Confidence:</strong> {{ confidence }}<br>
+        <strong>Recommendation:</strong> {{ recommendation }}
+    </p>
+</div>
+
+<br>
+
+<div class="row">
+
+<div class="col-md-6">
+
+<div class="glass">
+
+<h5>
+<i class="bi bi-pie-chart"></i>
+Risk Distribution
+</h5>
+
+<div class="chart-box">
+<canvas id="riskChart"></canvas>
+</div>
+
+</div>
+
+</div>
+
+<div class="col-md-6">
+
+<div class="glass">
+
+<h5>
+<i class="bi bi-speedometer2"></i>
+Credit Score Gauge
+</h5>
+
+<div class="chart-box">
+<canvas id="scoreGauge"></canvas>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<br>
+
+<div class="glass">
+    <h4><i class="bi bi-brain"></i> Explainable AI (SHAP)</h4>
+    <img src="data:image/png;base64,{{ shap_plot }}" class="img-fluid">
+</div>
+
+<br>
+
+<div class="glass">
+    <h5><i class="bi bi-exclamation-triangle"></i> Top Risk Factors</h5>
+    <ul>
+        {% for f, v in top_risks %}
+        <li><strong>{{ f }}</strong> ({{ v|round(3) }})</li>
+        {% endfor %}
+    </ul>
+</div>
+
+<br>
+
+<div class="glass">
+    <h5><i class="bi bi-bar-chart"></i> Feature Importance</h5>
+    <img src="data:image/png;base64,{{ importance_plot }}" class="img-fluid">
+</div>
+
+<br>
+
+<div class="text-center">
+    <a href="/predict" class="btn btn-primary btn-lg m-2">Run New Prediction</a>
+    <a href="/credit-guide" class="btn btn-success btn-lg m-2">Credit Guide</a>
+    <a href="/model-insights" class="btn btn-warning btn-lg m-2">Model Insights</a>
+</div>
+
+<script>
+const prob = Number({{ probability|default(0)|round(4) }});
+const risk = Number((prob * 100).toFixed(1));
+const safe = Number((100 - risk).toFixed(1));
+
+const score = Number({{ credit_score|default(300) }});
+const filled = Math.max(0, score - 300);
+const remaining = Math.max(0, 850 - score);
+
+const riskCanvas = document.getElementById("riskChart");
+const gaugeCanvas = document.getElementById("scoreGauge");
+
+if (riskCanvas) {
+    new Chart(riskCanvas, {
+        type: "doughnut",
+        data: {
+            labels: ["Default Risk", "Safe"],
+            datasets: [{
+                data: [risk, safe],
+                backgroundColor: ["#ef4444", "#22c55e"],
+                borderWidth: 3,
+                hoverOffset: 20
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: {
+                duration: 2000,
+                easing: "easeOutQuart"
+            },
+            plugins: {
+                legend: { position: "bottom" },
+                tooltip: {
+                    callbacks: {
+                        label(context) {
+                            return `${context.label}: ${Number(context.raw).toFixed(1)}%`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+if (gaugeCanvas) {
+    new Chart(gaugeCanvas, {
+        type: "doughnut",
+        data: {
+            datasets: [{
+                data: [filled, remaining],
+                backgroundColor: ["#22c55e", "#1e293b"],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            rotation: 270,
+            circumference: 180,
+            cutout: "80%",
+            animation: { duration: 2000 },
+            plugins: {
+                legend: { display: false },
+                tooltip: { enabled: false }
+            }
+        }
+    });
+}
+
+function animateValue(id, start, end, duration, decimals = 0) {
+    const obj = document.getElementById(id);
+    if (!obj) return;
+
+    const startTime = performance.now();
+
+    function update(currentTime) {
+        const progress = Math.min((currentTime - startTime) / duration, 1);
+        const value = start + (end - start) * progress;
+        obj.textContent = value.toFixed(decimals);
+
+        if (progress < 1) requestAnimationFrame(update);
+    }
+
+    requestAnimationFrame(update);
+}
+
+animateValue("scoreValue", 0, score, 1500, 0);
+animateValue("probValue", 0, risk, 1500, 1);
+</script>
+
+{% endblock %}

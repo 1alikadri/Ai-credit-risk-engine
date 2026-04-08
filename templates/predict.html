@@ -1,0 +1,415 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="text-center mb-4">
+    <h1>
+        <i class="bi bi-cpu"></i>
+        AI Credit Risk Predictor
+    </h1>
+    <p>Machine Learning based loan risk evaluation</p>
+</div>
+
+<div class="glass mb-4">
+
+    <form action="/predict" method="post" id="predictionForm">
+
+        <h5 class="mb-3">
+            <i class="bi bi-person"></i> Applicant Details
+        </h5>
+
+        <div class="row">
+
+            <div class="col-md-3">
+                <label>Age</label>
+                <input type="number" name="Age" id="Age" class="form-control" value="35" min="18" max="100" required>
+            </div>
+
+            <div class="col-md-3">
+                <label>Gender</label>
+                <select name="Sex" id="Sex" class="form-control">
+                    <option value="male" selected>male</option>
+                    <option value="female">female</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label>Occupation Level</label>
+                <select name="Job" id="Job" class="form-control">
+                    <option value="0">Unemployed / Unskilled</option>
+                    <option value="1">Entry-Level Worker</option>
+                    <option value="2" selected>Skilled Worker</option>
+                    <option value="3">Highly Skilled / Management</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label>Housing Status</label>
+                <select name="Housing" id="Housing" class="form-control">
+                    <option value="own" selected>own</option>
+                    <option value="rent">rent</option>
+                    <option value="free">free</option>
+                </select>
+            </div>
+
+        </div>
+
+        <br>
+
+        <h5 class="mb-3">
+            <i class="bi bi-cash"></i> Financial Details
+        </h5>
+
+        <div class="row">
+
+            <div class="col-md-4">
+                <label>Savings Balance</label>
+                <select name="Saving accounts" id="SavingAccounts" class="form-control">
+                    <option value="little">Below ₹50,000</option>
+                    <option value="moderate" selected>₹50k – ₹2L</option>
+                    <option value="quite rich">₹2L – ₹5L</option>
+                    <option value="rich">Above ₹5L</option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label>Current Account Balance</label>
+                <select name="Checking account" id="CheckingAccount" class="form-control">
+                    <option value="little">Below ₹25k</option>
+                    <option value="moderate" selected>₹25k – ₹1L</option>
+                    <option value="rich">Above ₹1L</option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label>Loan Duration (months)</label>
+                <input type="number" name="Duration" id="Duration" class="form-control" value="24" min="6" max="60" required>
+            </div>
+
+        </div>
+
+        <br>
+
+        <div class="row">
+            <div class="col-md-6">
+                <label>Loan Purpose</label>
+                <select name="Purpose" id="Purpose" class="form-control">
+                    <option value="car">car</option>
+                    <option value="radio/TV" selected>radio/TV</option>
+                    <option value="education">education</option>
+                    <option value="furniture/equipment">furniture/equipment</option>
+                    <option value="business">business</option>
+                </select>
+            </div>
+        </div>
+
+        <br>
+
+        <button class="btn btn-primary btn-lg w-100">
+            <i class="bi bi-lightning"></i>
+            Analyze Credit Risk
+        </button>
+
+    </form>
+</div>
+
+<div class="glass">
+
+    <h4>
+        <i class="bi bi-sliders"></i>
+        Live Credit Risk Simulator
+    </h4>
+
+    <p class="mb-3">
+        Move the loan duration slider or change the applicant fields to see live AI predictions without reloading the page.
+    </p>
+
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <label for="durationSlider" class="form-label">Loan Duration Simulator</label>
+            <input
+                type="range"
+                min="6"
+                max="60"
+                value="24"
+                class="form-range"
+                id="durationSlider">
+        </div>
+        <div class="col-md-4">
+            <div class="glass text-center" style="padding:15px;">
+                <div>Selected Duration</div>
+                <div class="metric" id="durationDisplay">24</div>
+                <div>months</div>
+            </div>
+        </div>
+    </div>
+
+    <br>
+
+    <div class="row g-3">
+
+        <div class="col-md-4">
+            <div class="glass text-center" style="padding:18px;">
+                <h6>Simulated Default Risk</h6>
+                <div class="metric text-warning">
+                    <span id="liveRiskValue">--</span>%
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="glass text-center" style="padding:18px;">
+                <h6>Estimated Credit Score</h6>
+                <div class="metric text-success" id="liveScoreValue">--</div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="glass text-center" style="padding:18px;">
+                <h6>Score Rating</h6>
+                <div class="persona" id="liveRatingValue">--</div>
+            </div>
+        </div>
+
+    </div>
+
+    <br>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="glass" style="padding:18px;">
+                <h5>
+                    <i class="bi bi-pie-chart"></i>
+                    Live Risk Distribution
+                </h5>
+                <div class="chart-box">
+                    <canvas id="liveRiskChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="glass" style="padding:18px;">
+                <h5>
+                    <i class="bi bi-speedometer2"></i>
+                    Live Credit Score Gauge
+                </h5>
+                <div class="chart-box">
+                    <canvas id="liveGaugeChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const formElements = {
+    Age: document.getElementById("Age"),
+    Sex: document.getElementById("Sex"),
+    Job: document.getElementById("Job"),
+    Housing: document.getElementById("Housing"),
+    SavingAccounts: document.getElementById("SavingAccounts"),
+    CheckingAccount: document.getElementById("CheckingAccount"),
+    Duration: document.getElementById("Duration"),
+    Purpose: document.getElementById("Purpose"),
+    DurationSlider: document.getElementById("durationSlider"),
+};
+
+const liveRiskValue = document.getElementById("liveRiskValue");
+const liveScoreValue = document.getElementById("liveScoreValue");
+const liveRatingValue = document.getElementById("liveRatingValue");
+const durationDisplay = document.getElementById("durationDisplay");
+
+let liveRiskChart = null;
+let liveGaugeChart = null;
+
+function getPayload() {
+    return {
+        "Age": parseInt(formElements.Age.value, 10),
+        "Sex": formElements.Sex.value,
+        "Job": parseInt(formElements.Job.value, 10),
+        "Housing": formElements.Housing.value,
+        "Saving accounts": formElements.SavingAccounts.value,
+        "Checking account": formElements.CheckingAccount.value,
+        "Duration": parseInt(formElements.Duration.value, 10),
+        "Purpose": formElements.Purpose.value
+    };
+}
+
+function animateTextValue(element, endValue, decimals = 0, duration = 600) {
+    const startValue = Number(element.dataset.value || 0);
+    const startTime = performance.now();
+
+    function update(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const current = startValue + (endValue - startValue) * progress;
+        element.textContent = current.toFixed(decimals);
+        if (progress < 1) {
+            requestAnimationFrame(update);
+        } else {
+            element.dataset.value = String(endValue);
+        }
+    }
+
+    requestAnimationFrame(update);
+}
+
+function initCharts() {
+    const riskCtx = document.getElementById("liveRiskChart");
+    const gaugeCtx = document.getElementById("liveGaugeChart");
+
+    liveRiskChart = new Chart(riskCtx, {
+        type: "doughnut",
+        data: {
+            labels: ["Default Risk", "Safe"],
+            datasets: [{
+                data: [0, 100],
+                backgroundColor: ["#ef4444", "#22c55e"],
+                borderWidth: 3,
+                hoverOffset: 18
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: {
+                duration: 900,
+                easing: "easeOutQuart"
+            },
+            plugins: {
+                legend: { position: "bottom" },
+                tooltip: {
+                    callbacks: {
+                        label(context) {
+                            return `${context.label}: ${Number(context.raw).toFixed(1)}%`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    liveGaugeChart = new Chart(gaugeCtx, {
+        type: "doughnut",
+        data: {
+            datasets: [{
+                data: [0, 550],
+                backgroundColor: ["#22c55e", "#1e293b"],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            rotation: 270,
+            circumference: 180,
+            cutout: "80%",
+            animation: {
+                duration: 900,
+                easing: "easeOutQuart"
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: { enabled: false }
+            }
+        }
+    });
+}
+
+function updateCharts(probability, creditScore) {
+    const risk = Number((probability * 100).toFixed(1));
+    const safe = Number((100 - risk).toFixed(1));
+
+    liveRiskChart.data.datasets[0].data = [risk, safe];
+    liveRiskChart.update();
+
+    const filled = Math.max(0, creditScore - 300);
+    const remaining = Math.max(0, 850 - creditScore);
+
+    liveGaugeChart.data.datasets[0].data = [filled, remaining];
+    liveGaugeChart.update();
+}
+
+let pendingController = null;
+
+async function updateLivePrediction() {
+    try {
+        if (pendingController) {
+            pendingController.abort();
+        }
+
+        pendingController = new AbortController();
+
+        const payload = getPayload();
+
+        const response = await fetch("/api/predict", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload),
+            signal: pendingController.signal
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || data.error) {
+            return;
+        }
+
+        const riskPercent = Number((data.probability * 100).toFixed(1));
+
+        animateTextValue(liveRiskValue, riskPercent, 1, 700);
+        animateTextValue(liveScoreValue, data.credit_score, 0, 700);
+        liveRatingValue.textContent = data.rating;
+
+        updateCharts(data.probability, data.credit_score);
+    } catch (error) {
+        if (error.name !== "AbortError") {
+            console.error("Live simulator error:", error);
+        }
+    }
+}
+
+function syncDurationFromSlider() {
+    formElements.Duration.value = formElements.DurationSlider.value;
+    durationDisplay.textContent = formElements.DurationSlider.value;
+}
+
+function syncSliderFromDurationInput() {
+    const value = Math.max(6, Math.min(60, Number(formElements.Duration.value || 24)));
+    formElements.Duration.value = value;
+    formElements.DurationSlider.value = value;
+    durationDisplay.textContent = value;
+}
+
+initCharts();
+syncSliderFromDurationInput();
+updateLivePrediction();
+
+formElements.DurationSlider.addEventListener("input", () => {
+    syncDurationFromSlider();
+    updateLivePrediction();
+});
+
+formElements.Duration.addEventListener("input", () => {
+    syncSliderFromDurationInput();
+    updateLivePrediction();
+});
+
+[
+    formElements.Age,
+    formElements.Sex,
+    formElements.Job,
+    formElements.Housing,
+    formElements.SavingAccounts,
+    formElements.CheckingAccount,
+    formElements.Purpose
+].forEach((element) => {
+    element.addEventListener("input", updateLivePrediction);
+    element.addEventListener("change", updateLivePrediction);
+});
+</script>
+
+{% endblock %}

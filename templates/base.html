@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>{{ title if title else "AI Credit Risk System" }}</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+body{
+    background: linear-gradient(135deg,#0f172a,#1e3a8a);
+    min-height: 100vh;
+    font-family: 'Inter', sans-serif;
+    color: white;
+    overflow-x: hidden;
+    position: relative;
+    z-index: 1;
+}
+
+.navbar{
+    background:#020617;
+    box-shadow:0 4px 20px rgba(0,0,0,0.4);
+}
+
+.navbar-brand{
+    font-family:'Orbitron',sans-serif;
+    font-weight:600;
+    letter-spacing:1px;
+}
+
+.nav-link{
+    color:#cbd5f5 !important;
+    transition:0.3s;
+}
+
+.nav-link:hover{
+    color:#22c55e !important;
+}
+
+.glass{
+    background:rgba(15,23,42,0.65);
+    border-radius:15px;
+    padding:25px;
+    backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,0.15);
+    box-shadow:0 0 25px rgba(0,255,255,0.15);
+    transition:0.3s;
+}
+
+.glass:hover{
+    transform:translateY(-5px);
+    box-shadow:0 20px 40px rgba(0,0,0,0.4);
+}
+
+.metric{
+    font-size:42px;
+    font-weight:bold;
+    text-shadow:0 0 12px rgba(34,197,94,0.6);
+}
+
+.persona{
+    font-size:26px;
+    color:#22c55e;
+    font-weight:500;
+}
+
+.page-container{
+    margin-top:40px;
+    position: relative;
+    z-index: 2;
+}
+
+/* ONLY the Three.js background canvas */
+#ai-background{
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* Normal chart layout */
+.chart-box{
+    position: relative;
+    height: 280px;
+}
+
+.chart-box canvas{
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+}
+</style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            <i class="bi bi-cpu"></i>
+            AI Credit Risk
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="/"><i class="bi bi-house"></i> Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/predict"><i class="bi bi-lightning"></i> Risk Prediction</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/credit-guide"><i class="bi bi-book"></i> Credit Guide</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/model-insights"><i class="bi bi-bar-chart"></i> Model Insights</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container page-container">
+    {% block content %}{% endblock %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="{{ url_for('static', filename='ai_background.js') }}"></script>
+
+</body>
+</html>

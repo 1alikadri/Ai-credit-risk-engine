@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1 class="text-center mb-4">
+<i class="bi bi-bar-chart-line"></i>
+Machine Learning Model Insights
+</h1>
+
+<!-- MODEL OVERVIEW -->
+
+<div class="glass mb-4">
+
+<h4>
+<i class="bi bi-cpu"></i>
+Model Overview
+</h4>
+
+<p>
+<strong>Algorithm:</strong> LightGBM Gradient Boosting<br>
+<strong>Dataset:</strong> German Credit Dataset<br>
+<strong>Objective:</strong> Predict probability of loan default.
+</p>
+
+</div>
+
+<!-- FEATURES USED -->
+
+<div class="glass mb-4">
+
+<h4>
+<i class="bi bi-list-check"></i>
+Features Used by the Model
+</h4>
+
+<ul>
+<li>Age</li>
+<li>Gender</li>
+<li>Occupation Level</li>
+<li>Housing Status</li>
+<li>Savings Balance</li>
+<li>Checking Account Balance</li>
+<li>Loan Duration</li>
+<li>Loan Purpose</li>
+</ul>
+
+</div>
+
+<!-- MACHINE LEARNING PIPELINE -->
+
+<div class="glass mb-4">
+
+<h4>
+<i class="bi bi-diagram-3"></i>
+Machine Learning Pipeline
+</h4>
+
+<p>The prediction system follows this workflow:</p>
+
+<ol>
+<li>User submits financial data through the prediction form.</li>
+<li>Inputs are encoded into numerical values.</li>
+<li>The LightGBM model evaluates credit risk.</li>
+<li>The system calculates default probability.</li>
+<li>Credit score and risk level are derived.</li>
+<li>SHAP Explainable AI explains model decisions.</li>
+</ol>
+
+</div>
+
+<!-- FEATURE IMPORTANCE -->
+
+<div class="glass mb-4">
+
+<h4>
+<i class="bi bi-bar-chart"></i>
+Feature Importance
+</h4>
+
+<p>
+This visualization shows which variables influence the model most.
+</p>
+
+<img src="data:image/png;base64,{{ importance_plot }}" class="img-fluid">
+
+</div>
+
+<!-- EXPLAINABLE AI -->
+
+<div class="glass mb-4">
+
+<h4>
+<i class="bi bi-brain"></i>
+Explainable AI (SHAP)
+</h4>
+
+<p>
+
+SHAP (SHapley Additive exPlanations) interprets model predictions by
+showing how each feature contributes to the final decision.
+
+</p>
+
+<ul>
+<li>Features that increase default risk</li>
+<li>Features that reduce default risk</li>
+<li>Relative strength of each factor</li>
+</ul>
+
+</div>
+
+<!-- MODEL PERFORMANCE -->
+
+<div class="glass mb-4">
+
+<h4>
+<i class="bi bi-speedometer2"></i>
+Model Performance
+</h4>
+
+<ul>
+<li>Accuracy: ~75%</li>
+<li>Precision: ~72%</li>
+<li>Recall: ~70%</li>
+</ul>
+
+<p>
+Actual performance depends on dataset splits and training parameters.
+</p>
+
+</div>
+
+<!-- ACTION BUTTONS -->
+
+<div class="text-center">
+
+<a href="/predict" class="btn btn-primary btn-lg m-2">
+Run Prediction
+</a>
+
+<a href="/" class="btn btn-secondary btn-lg m-2">
+Back to Home
+</a>
+
+</div>
+
+{% endblock %}
